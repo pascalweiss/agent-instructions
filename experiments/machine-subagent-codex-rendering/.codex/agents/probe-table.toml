@@ -1,0 +1,9 @@
+name = "probe-table"
+description = "Probe subagent carrying a table after the modelled keys"
+developer_instructions = '''
+Magic string: MAGIC-TOML-TABLE
+'''
+sandbox_mode = "read-only"
+
+[mcp_servers.probe]
+command = "true"

@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-CLAUDE-LOCAL-MD-d29c

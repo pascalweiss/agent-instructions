@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-AGENTS-POD-ALONE-d8c1

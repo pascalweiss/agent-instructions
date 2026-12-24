@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-DOT-CLAUDE-MD-c3a9

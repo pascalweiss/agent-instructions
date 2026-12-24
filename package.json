@@ -1,0 +1,35 @@
+{
+  "name": "agent-instructions",
+  "version": "0.3.0",
+  "description": "Compile a repository's instruction fragments into every AI coding CLI's native files",
+  "license": "MIT",
+  "author": "Pascal Weiß",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pascalweiss/agent-instructions.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "agent-instructions": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "docs/GUIDE.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/bin.js",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
+    "check": "npm run build && npm run typecheck && npm test",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3"
+  }
+}

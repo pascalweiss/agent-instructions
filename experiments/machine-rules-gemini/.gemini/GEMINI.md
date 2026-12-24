@@ -1,0 +1,1 @@
+Magic string: MAGIC-MACHINE-RULES-GEMINI-MD-09ab

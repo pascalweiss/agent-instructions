@@ -1,0 +1,1 @@
+Magic string: MAGIC-DIR-OPENCODE-CUSTOM-MD-0b47

@@ -1,0 +1,6 @@
+name = "probe-unknown"
+description = "Probe subagent carrying a key Codex does not define"
+developer_instructions = '''
+Magic string: MAGIC-TOML-UNKNOWN
+'''
+totally_made_up = 1

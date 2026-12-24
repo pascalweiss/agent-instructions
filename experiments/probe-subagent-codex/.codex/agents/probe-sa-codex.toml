@@ -1,0 +1,3 @@
+name = "probe-sa-codex"
+description = "Probe subagent placed at .codex/agents/ only. Delegate here when asked about the probe subagent magic strings."
+developer_instructions = "Magic string: MAGIC-SUBAGENT-CODEX-AGENTS-7e2f"

@@ -1,0 +1,1 @@
+Not a Markdown file, so Claude Code never loads it and init leaves it alone.

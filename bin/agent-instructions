@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// Runs the build of the checkout this file lives in, so putting this directory on the
+// PATH installs the command without `npm link` (CONTRIBUTING.md). Node resolves a
+// symlink to this file before resolving the import, so a link to it works as well.
+import "../dist/bin.js";
