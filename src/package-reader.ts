@@ -23,7 +23,7 @@ import {
   isJsonObject,
   presence,
   readCopy,
-  readUtf8,
+  readJsonObject,
   sortedEntries,
   type CopiedFile,
 } from "./presence.ts";
@@ -150,31 +150,13 @@ function readDeclaration(
   const declaration = declarationOf(target.root);
   // Lines name the file by its name alone: the message's first line gives its path.
   const file = PACKAGES_FILE;
-  const found = presence(declaration);
-  if (found === "absent") return [];
-  if (found !== "file") {
-    problems.push(`${file} is a ${found}, not a file. ${SHAPE}`);
+  const read = readJsonObject(declaration, file, SHAPE);
+  if (read === undefined) return [];
+  if ("problem" in read) {
+    problems.push(read.problem);
     return [];
   }
-  const text = readUtf8(declaration);
-  if (text === undefined) {
-    problems.push(`${file} is not valid UTF-8.`);
-    return [];
-  }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    problems.push(
-      `${file} is not valid JSON (${error instanceof Error ? error.message : String(error)}). ${SHAPE}`,
-    );
-    return [];
-  }
-  if (!isJsonObject(parsed)) {
-    problems.push(`${file} does not hold an object. ${SHAPE}`);
-    return [];
-  }
+  const parsed = read.object;
   for (const key of Object.keys(parsed)) {
     if (key === "packages") continue;
     problems.push(

@@ -8,7 +8,7 @@ title: "ADR-011: Rules reach Codex and Antigravity within their limits"
 
 **Date:** 2026-09-26, revised 2026-10-12, rewritten in place 2026-10-15, revised 2026-12-24
 
-**Requirements:** FR-3, FR-4, FR-23 (FR-24 and FR-7 retired in the revision)
+**Requirements:** FR-3, FR-4, FR-23, FR-34 (FR-24 and FR-7 retired in the revision)
 
 ---
 
@@ -109,6 +109,26 @@ shorten the rules. Three ways out were weighed:
   below that the tool reads no other tool's configuration, and it answers only for the
   machine that compiles, while a repository's `AGENTS.md` is read on others.
 
+### How a repository holds itself to Codex's default (decided 2026-12-24)
+
+A note never fails anything, so a repository whose rules were cut down to fit Codex's
+default can grow past it again without anybody noticing. Whether that matters is something
+only its authors know: they may have readers whose Codex nobody configured, or none.
+
+- **A setting in the authoring area, `settings.json`.** Chosen. It is versioned with the
+  rules it is about, and every compile and every pipeline gets the same answer.
+- **An option on the command line.** Each caller would have to pass it, and one that forgot
+  would pass a file the others refuse.
+- **A frontmatter field on a rule.** The limit is about all rules together, so no one
+  fragment is the place for it.
+- **Refusing the size for everybody.** It would fail every repository that is read only
+  where the limit is raised, which is what this ADR recommends.
+
+For what happens past the limit, writing the output and exiting non-zero was weighed
+against refusing before the write. Refusing was chosen, as for every other problem a
+compile finds in its input: the output the author has ruled out never reaches the working
+tree.
+
 ## Decision
 
 **Every rule fragment reaches Antigravity as its own file, `.agents/rules/<name>.md` with
@@ -130,6 +150,14 @@ setting, says what happens without it, and says that the compiled output is corr
 262144 bytes the recommended setting does not cover the file either, so that is a
 `warning:`. Neither changes the exit code.
 
+**A repository may require Codex's default limit of itself.** With
+`{"requireCodexDefaultLimit": true}` in `.agent-instructions/settings.json`, `compile` and
+`compile --check` refuse an `AGENTS.md` larger than that default, naming its size and the
+limit, and nothing is written (FR-34). It is meant for a repository that Codex has to read
+completely where nobody raised the limit. Without the file, or with `false`, the paragraph
+above holds. A settings file that is malformed or holds an unknown key is refused as well,
+since a misspelt setting that was ignored would look like one that took effect.
+
 **The tool reads no other tool's configuration and writes no file for one.** A
 repository's output is the same whether or not something later hands an agent only part
 of it (since the revision; the withdrawn option above says why).
@@ -139,7 +167,8 @@ subject to the same limit and the same configuration. Antigravity reads a global
 directory, `~/.gemini/config/rules/`, the way it reads the workspace one
 (`docs/PROVIDERS.md`, "Antigravity: machine-level paths"), so the machine mapping writes
 every rule there as well, and keeps `~/.gemini/GEMINI.md`
-beside it for the same reason `AGENTS.md` stays in a repository.
+beside it for the same reason `AGENTS.md` stays in a repository. The setting above works in
+a machine source as it does in a repository.
 
 ## Consequences
 
@@ -154,7 +183,13 @@ beside it for the same reason `AGENTS.md` stays in a repository.
 - Codex's limit is a setting wherever Codex runs, not something a repository can carry.
   That is a step in the machine-level onboarding and in whatever else starts Codex, and
   nothing in a repository can check it. The note therefore also appears where the setting
-  is in place, and there it asks for nothing.
+  is in place, and there it asks for nothing. What a repository can check is that it does
+  not depend on that step, which is what `requireCodexDefaultLimit` does.
+- The requirement covers the `AGENTS.md` this tool writes. Codex counts every `AGENTS.md`
+  from the root to the working directory together (`docs/PROVIDERS.md`, "Codex: limits"),
+  so a hand-written one in a subdirectory still adds to it unseen.
+- A version of the tool from before the setting ignores `settings.json` without a word, so
+  the requirement holds in a pipeline only once its pinned version knows it.
 - A repository compiled by an earlier version still lists `AGENTS.pod.md` in its manifest.
   Its next compile prunes the file like any other output the tool no longer produces, and
   `compile --check` passes after it; nothing has to be done by hand (covered in
@@ -188,3 +223,10 @@ the decision: a note up to the recommended setting, a warning only beyond it, wi
 rejected ways kept above. That the tool reads no other tool's configuration is unchanged,
 and it is the reason for the choice. Pulled along: `docs/GUIDE.md` ("How much of the rules
 each provider reads") and `docs/ARCHITECTURE.md`, which now names notes beside warnings.
+
+**Revised 2026-12-24, in AINST-56.** A repository can now turn Codex's default limit into a
+refusal, through `settings.json` in its authoring area; the rejected ways are kept above.
+The default behaviour, and that the tool reads no other tool's configuration, are
+unchanged. Pulled along: FR-34 and the note on it in `docs/REQUIREMENTS.md`,
+`docs/ARCHITECTURE.md` (§3, the settings and the CLI entrypoint) and `docs/GUIDE.md` ("Make
+Codex's default limit binding").

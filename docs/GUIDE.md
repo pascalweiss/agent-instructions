@@ -81,6 +81,29 @@ limits"), which is why a compile does two things beyond `AGENTS.md`:
   `~/.codex/config.toml`, or pass `-c project_doc_max_bytes=262144` wherever Codex is
   started with arguments of its own.
 
+#### Make Codex's default limit binding
+
+A repository that Codex has to read completely even where nobody raised that setting can
+turn the note into a failure. Put this into `.agent-instructions/settings.json`:
+
+```json
+{ "requireCodexDefaultLimit": true }
+```
+
+From then on `compile` and `compile --check` exit 1 when `AGENTS.md` would be larger than
+32768 bytes. The message names the size and the limit, and nothing is written; `--check`
+reports that instead of a diff. Leave the file out where Codex always runs with the raised
+limit: the size is then no problem, and the setting would only fail the pipeline.
+
+- The file takes this one key, `true` or `false`. Anything else in it is refused, so a
+  misspelt setting cannot pass for an active one.
+- Only the `AGENTS.md` the tool writes is measured. Codex adds every `AGENTS.md` between the
+  repository's root and its working directory to the same limit (`docs/PROVIDERS.md`,
+  "Codex: limits").
+- It works in a machine source too, where it measures the `AGENTS.md` written for Codex.
+- Versions before 0.4.0 ignore the file silently. Raise the version a pipeline pins
+  together with adding it.
+
 ### Files a skill needs beside `SKILL.md`
 
 A skill that refers to scripts, references or templates keeps them in a directory beside
@@ -161,7 +184,9 @@ provider's skills, commands and agents directory for the rest (listed above). Th
 and never defaults to the current directory: this command writes files, and a run from
 the wrong shell directory would compile a repository nobody named.
 
-Two things stop a run before it writes anything. A directory on the way to one of those
+Every refusal comes before anything is written. A fragment that does not load is
+refused, and so is a `settings.json` that cannot be used or an `AGENTS.md` larger than it
+allows ("Make Codex's default limit binding", above). A directory on the way to one of those
 paths that is a symlink is refused, because the write would land in the tree the link
 points at while the manifest recorded the path as if it had not, and a later run would
 prune a file there. And a file the manifest does not list is never overwritten, which is
@@ -183,7 +208,8 @@ agent-instructions compile --check ~/dev/some-repository
 Answers "would a compile change anything?" and changes nothing while doing it. It exits
 0 when the committed output already matches the authoring area, and non-zero when it does
 not, naming every file that would change and printing a unified diff of each file it
-would write, in the form `git diff` prints:
+would write, in the form `git diff` prints (whatever a compile refuses fails the check too,
+with the compile's message in place of this report):
 
 ```
   would write   AGENTS.md
@@ -227,7 +253,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      AGENT_INSTRUCTIONS_VERSION: v0.3.0
+      AGENT_INSTRUCTIONS_VERSION: v0.4.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -245,7 +271,7 @@ GitLab CI, as a job in `.gitlab-ci.yml`:
 agent-instructions-check:
   image: node:22
   variables:
-    AGENT_INSTRUCTIONS_VERSION: v0.3.0
+    AGENT_INSTRUCTIONS_VERSION: v0.4.0
   script:
     - curl -fsSL -o /tmp/agent-instructions.tgz "https://github.com/pascalweiss/agent-instructions/releases/download/$AGENT_INSTRUCTIONS_VERSION/agent-instructions.tgz"
     - npm install -g /tmp/agent-instructions.tgz

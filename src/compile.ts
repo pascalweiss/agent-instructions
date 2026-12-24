@@ -3,6 +3,7 @@ import {
   compileCapabilities,
 } from "./capability-compiler.ts";
 import {
+  AUTHORING_AREA,
   describeProblems,
   fragmentsOfKind,
   loadAuthoringArea,
@@ -17,7 +18,13 @@ import {
   repositoryPackagesProblem,
 } from "./package-reader.ts";
 import type { OutputFile } from "./rendering.ts";
-import { compileRules, ruleNotes, ruleWarnings } from "./rule-compiler.ts";
+import {
+  codexDefaultLimitProblem,
+  compileRules,
+  ruleNotes,
+  ruleWarnings,
+} from "./rule-compiler.ts";
+import { readSettings, SETTINGS_FILE } from "./settings.ts";
 import {
   blockWarningsFor,
   capabilityFilesFor,
@@ -57,6 +64,24 @@ export class AuthoringProblemsError extends Error {
         `loaded, so nothing was compiled:\n${describeProblems(area)}`,
     );
     this.name = "AuthoringProblemsError";
+  }
+}
+
+/**
+ * Raised when the rendering breaks a limit the authoring area's settings require (FR-34).
+ *
+ * Refused before the write rather than reported after it, so an output the author has
+ * ruled out never lands in the working tree, and a check says the same as the compile.
+ */
+export class RequiredLimitError extends Error {
+  constructor(root: string, problem: string) {
+    super(
+      `${problem}, and ${AUTHORING_AREA}/${SETTINGS_FILE} in ${root} requires it to stay ` +
+        "within that limit, so nothing was compiled. Shorten the rules, or remove the " +
+        "setting if Codex reads this file only where project_doc_max_bytes is raised " +
+        "(ADR-011).",
+    );
+    this.name = "RequiredLimitError";
   }
 }
 
@@ -133,6 +158,8 @@ export const COMPILED_KINDS: readonly FragmentKind[] = [
  *
  * @throws {MissingAuthoringAreaError} if the target has no authoring area at all.
  * @throws {AuthoringProblemsError} if any fragment in it failed to load.
+ * @throws {SettingsProblemError} if the area's settings cannot be used.
+ * @throws {RequiredLimitError} if `AGENTS.md` exceeds a limit those settings require.
  * @throws {PackageProblemsError} if the package declaration, a package or a package
  *   skill cannot be used, or a repository holds a declaration.
  */
@@ -146,12 +173,18 @@ export function compileTarget(target: Target): CompiledTarget {
     if (problem !== undefined) throw new PackageProblemsError(problem);
   }
 
+  const settings = readSettings(target.root);
+
   const skills = fragmentsOfKind(area, "skill");
   const commands = fragmentsOfKind(area, "command");
   const subagents = fragmentsOfKind(area, "subagent");
   const capabilities = compileCapabilities({ skills, commands, subagents });
 
   const rules = compileRules(fragmentsOfKind(area, "rule"));
+  if (settings.requireCodexDefaultLimit) {
+    const problem = codexDefaultLimitProblem(rules);
+    if (problem !== undefined) throw new RequiredLimitError(target.root, problem);
+  }
 
   // After the loader, whose fragment names every package skill is checked against.
   const packages =

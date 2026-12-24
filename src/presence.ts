@@ -109,6 +109,40 @@ export function isJsonObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * The JSON object an integrator writes at the top level of the authoring area, undefined
+ * when there is no such file, or why it cannot be used.
+ *
+ * For the package declaration (ADR-013) and the settings (ADR-011), which are both one
+ * object in one file and refuse the same things. A file that is there and cannot be read
+ * is a problem and never an absence, since ignoring it would look like a file that took
+ * effect. `file` is the name the problem opens with and `shape` the sentence saying what
+ * belongs in it. The manifest is not read with this: a person never writes it, and its
+ * reader says how to recover one (`src/output-writer.ts`).
+ */
+export function readJsonObject(
+  absolutePath: string,
+  file: string,
+  shape: string,
+): { object: Record<string, unknown> } | { problem: string } | undefined {
+  const found = presence(absolutePath);
+  if (found === "absent") return undefined;
+  if (found !== "file") return { problem: `${file} is a ${found}, not a file. ${shape}` };
+  const text = readUtf8(absolutePath);
+  if (text === undefined) return { problem: `${file} is not valid UTF-8.` };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    return {
+      problem: `${file} is not valid JSON (${error instanceof Error ? error.message : String(error)}). ${shape}`,
+    };
+  }
+  if (!isJsonObject(parsed)) return { problem: `${file} does not hold an object. ${shape}` };
+  return { object: parsed };
+}
+
+/**
  * Every file below `directory`, as paths relative to it with `/`, or the first symlink
  * found below it, which stops the walk.
  *

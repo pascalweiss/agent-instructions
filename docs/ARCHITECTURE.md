@@ -108,6 +108,7 @@ flowchart TB
 
   FA --> FL
   FA -.->|"packages.json,\nmachine level only"| PR
+  FA -.->|"settings.json"| RC
   FL -->|"kind: rule"| RC
   FL -->|"kind: skill / subagent / command"| SC
   RC --> OW
@@ -148,6 +149,14 @@ either mapping, when it sets a field the compiler writes itself (the name above 
 stays the file's base name), and when two providers that read one skill file write the
 same key differently. It reads a block's top-level keys and nothing else: values pass
 through untouched, which is what lets a block carry anything its provider accepts.
+
+**Settings.** `settings.json` at the top level of the authoring area says what a target
+requires of its own compile (`src/settings.ts`, ADR-011). It takes one setting,
+`requireCodexDefaultLimit`: with it, an `AGENTS.md` larger than Codex reads by default is
+refused after rendering and before anything is planned, so a compile and a check fail alike
+and write nothing (FR-34). Without the file nothing is required. Like `packages.json` it is
+not an `.md` file, so the loader does not see it, and unlike `packages.json` both targets
+read it.
 
 **Onboarding (`init`).** Runs once per target, before the pipeline above can run at all,
 and is the only part of the tool that reads a hand-written instruction file rather than a
@@ -321,8 +330,8 @@ a temporary location either: the command returns before the write rather than un
 **CLI entrypoint.** The only thing installed on a machine (NFR-6). Takes a target path,
 an optional `--machine` saying that path is the machine-level source rather than a
 repository, an optional `--check`, and nothing else. It has no configuration file of its
-own beyond the authoring area: the fragments, and at the machine level the package
-declaration beside them (ADR-013). At the machine level it resolves every directory a run
+own beyond the authoring area: the fragments, the settings beside them (ADR-011), and at the
+machine level the package declaration (ADR-013). At the machine level it resolves every directory a run
 writes from the environment (FR-26, `src/machine-locations.ts`) and refuses, before the
 pipeline starts, a root that is or holds one of them and a write into the live ones from
 any root but the configured main checkout (FR-27). The environment is a parameter of the

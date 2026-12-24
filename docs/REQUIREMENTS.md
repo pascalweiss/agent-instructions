@@ -222,6 +222,7 @@ a retirement, and says so in its row.
 |---|---|---|---|---|
 | FR-4 | Every `kind: rule` fragment MUST reach every provider at session start, with no per-fragment choice deciding whether it does. | Must Have | Implemented | UJ-01, UJ-03, ADR-001 |
 | FR-15 | The fragment format MUST let a rule fragment state, through an explicit frontmatter field, that it belongs in Claude Code's entry file rather than in its rules directory. | Must Have | Implemented | FR-4 (split from it), ADR-001 |
+| FR-34 | Where a target's authoring area requires Codex's default size limit (§4.2), the tool MUST refuse to compile an `AGENTS.md` larger than that limit, naming its size and the limit. | Must Have | Implemented | FR-4, ADR-011 |
 
 ### Skills, commands and subagents
 
@@ -364,6 +365,12 @@ rather than replaced, which is FR-6 rather than a requirement of its own. NFR-7 
 makes the pipeline a second place the tool runs besides Pascal's machines: it obtains
 the tool at a pinned version, as a clone of its tag or as the package of a GitHub release
 (ADR-012, ADR-014).
+
+**FR-34** is the part of Codex's limit a repository can answer for itself. The tool cannot
+know whether the limit is raised where a file is read, so by default it only notes the size.
+A repository that must be read completely without that setting says so with
+`requireCodexDefaultLimit` in `.agent-instructions/settings.json`, and its compile and its
+`--check` fail from then on when the rules outgrow the default (ADR-011).
 
 **FR-28 to FR-33** were decided in AINST-59 (ADR-013) and built in AINST-60. They
 replace the links `envi-agent-sync` placed from a per-machine list. With them, one writer

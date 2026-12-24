@@ -6,6 +6,7 @@ import {
   AuthoringProblemsError,
   compileTarget,
   COMPILED_KINDS,
+  RequiredLimitError,
   type CompiledTarget,
 } from "./compile.ts";
 import { DEFAULT_RULE_NAME } from "./default-rule.ts";
@@ -32,6 +33,7 @@ import {
 } from "./output-writer.ts";
 import { PackageProblemsError } from "./package-reader.ts";
 import { AGENTS_FILE } from "./rule-compiler.ts";
+import { SettingsProblemError } from "./settings.ts";
 import {
   displayPath,
   machineTarget,
@@ -99,6 +101,8 @@ const REPORTED_FAILURES = [
   ObstructedPathError,
   OutputConflictError,
   PackageProblemsError,
+  RequiredLimitError,
+  SettingsProblemError,
   SymlinkedDirectoryError,
 ] as const;
 

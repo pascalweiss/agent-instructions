@@ -260,6 +260,23 @@ export function repositoryOutputFiles(compiled: CompiledRules): OutputFile[] {
 }
 
 /**
+ * Why an authoring area that requires Codex's default limit cannot be compiled, or
+ * undefined when its `AGENTS.md` keeps within it (FR-34, ADR-011).
+ *
+ * Asked only where `settings.json` says so (`src/settings.ts`). Unlike the note, it needs
+ * to know nothing about the reading machine: the author has declared that Codex must read
+ * the file whole where nobody raised the setting.
+ */
+export function codexDefaultLimitProblem(compiled: CompiledRules): string | undefined {
+  const agentsBytes = Buffer.byteLength(compiled.agents, "utf8");
+  if (agentsBytes <= CODEX_DEFAULT_DOC_BYTES) return undefined;
+  return (
+    `${AGENTS_FILE} would be ${agentsBytes} bytes, more than the limit of ` +
+    `${CODEX_DEFAULT_DOC_BYTES} bytes Codex reads by default`
+  );
+}
+
+/**
  * What a rules rendering asks of the machine that reads it, one line each (ADR-011).
  *
  * Between Codex's default limit and the recommended one, whether the file is read whole
@@ -267,7 +284,8 @@ export function repositoryOutputFiles(compiled: CompiledRules): OutputFile[] {
  * says what the setting has to be and that the output is fine: worded as a warning, the
  * line had agents on correctly configured machines asking whether to shorten the rules.
  * It speaks for Codex alone, since past Antigravity's budget the same compile does ask
- * for shorter rules (`ruleWarnings`).
+ * for shorter rules (`ruleWarnings`). An authoring area can ask for a refusal instead
+ * (`codexDefaultLimitProblem`), and then no compile gets as far as this note.
  */
 export function ruleNotes(compiled: CompiledRules): string[] {
   const agentsBytes = Buffer.byteLength(compiled.agents, "utf8");

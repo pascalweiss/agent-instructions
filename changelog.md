@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- **A repository can make Codex's default size limit binding** (AINST-56; ADR-011 revised,
+  FR-34). With `{"requireCodexDefaultLimit": true}` in `.agent-instructions/settings.json`,
+  `compile` and `compile --check` exit 1 when `AGENTS.md` would be larger than 32768 bytes,
+  naming its size and the limit, and write nothing. It is for a repository Codex has to read
+  completely where `project_doc_max_bytes` is not raised, and whose rules could otherwise
+  grow past the limit unnoticed (`docs/GUIDE.md`, "Make Codex's default limit binding").
+  Without the file nothing changes and nothing has to be recompiled. To use it, raise the
+  pinned version first or in the same commit: earlier versions ignore the file.
 - **An `AGENTS.md` beyond Codex's default limit is a `note:`, no longer a `warning:`**
   (AINST-61; ADR-011 revised). The old line said that Codex reads only the first part of
   the file, on every compile, also where `project_doc_max_bytes` was already raised as
