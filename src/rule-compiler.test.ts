@@ -13,8 +13,11 @@ import {
   AGENTS_RULES_DIR,
   CLAUDE_ENTRY_FILE,
   CLAUDE_RULES_DIR,
+  CODEX_DEFAULT_DOC_BYTES,
+  CODEX_RECOMMENDED_DOC_BYTES,
   compileRules,
   repositoryOutputFiles,
+  ruleNotes,
   ruleWarnings,
   type CompiledRules,
 } from "./rule-compiler.ts";
@@ -160,17 +163,42 @@ test("every rule becomes an always-on Antigravity file, the core ones included",
 
 test("rules beyond a provider's limit are a warning that names the limit", () => {
   const big = (name: string, core: boolean) =>
-    fragment({ name, core, body: "x".repeat(20_000) + "\n" });
+    fragment({ name, core, body: "x".repeat(70_000) + "\n" });
   const compiled = compileRules([big("a", true), big("b", false), big("c", false), big("d", false)]);
   const warnings = ruleWarnings(compiled);
 
   assert.equal(warnings.length, 2);
-  assert.match(warnings[0] ?? "", /AGENTS\.md is 8000[0-9] bytes, and Codex reads 32768/);
+  assert.match(warnings[0] ?? "", /AGENTS\.md is 28000[0-9] bytes, more than .* 262144 lets Codex read/);
   assert.match(warnings[0] ?? "", /project_doc_max_bytes/);
   assert.match(warnings[1] ?? "", /Antigravity loads about 60000/);
   // The tool names no orchestrator in what it ships (AINST-51).
   for (const warning of warnings) assert.doesNotMatch(warning, /\bpods?\b|agentflow/i);
   assert.deepEqual(ruleWarnings(compileFixture("sample-repo").compiled), []);
+});
+
+// AINST-61: a size the recommended setting covers is a fact about the reading machine,
+// so it is a note, and only a size past that setting is a warning.
+test("an AGENTS.md the recommended Codex setting covers is a note, not a warning", () => {
+  const ofSize = (bytes: number) =>
+    compileRules([fragment({ name: "a", body: "x".repeat(bytes - 1) + "\n" })]);
+  const codexWarnings = (bytes: number) =>
+    ruleWarnings(ofSize(bytes)).filter((warning) => warning.includes("Codex"));
+
+  assert.deepEqual(ruleNotes(ofSize(CODEX_DEFAULT_DOC_BYTES)), []);
+
+  for (const bytes of [CODEX_DEFAULT_DOC_BYTES + 1, CODEX_RECOMMENDED_DOC_BYTES]) {
+    const [note, ...rest] = ruleNotes(ofSize(bytes));
+    assert.deepEqual(rest, []);
+    assert.ok(note?.includes(`AGENTS.md is ${bytes} bytes`));
+    assert.match(note ?? "", /project_doc_max_bytes = 262144/);
+    assert.match(note ?? "", /the compiled output is correct/);
+    // The default as a figure is what read as "Codex truncates this file".
+    assert.doesNotMatch(note ?? "", /32768/);
+    assert.deepEqual(codexWarnings(bytes), []);
+  }
+
+  assert.deepEqual(ruleNotes(ofSize(CODEX_RECOMMENDED_DOC_BYTES + 1)), []);
+  assert.equal(codexWarnings(CODEX_RECOMMENDED_DOC_BYTES + 1).length, 1);
 });
 
 // AC 5: the rendering is a pure function of its input.

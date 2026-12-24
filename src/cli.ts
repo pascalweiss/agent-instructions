@@ -227,7 +227,7 @@ function compileCommand(
   if (check) {
     const code = reportDrift(target, plan, streams);
     reportSetAside(compiled, streams);
-    reportWarnings(compiled, streams);
+    reportNotesAndWarnings(compiled, streams);
     return code;
   }
 
@@ -272,7 +272,7 @@ function compileCommand(
   }
 
   reportSetAside(compiled, streams);
-  reportWarnings(compiled, streams);
+  reportNotesAndWarnings(compiled, streams);
   return 0;
 }
 
@@ -310,18 +310,21 @@ function reportSetAside(compiled: CompiledTarget, streams: CliStreams): void {
 }
 
 /**
- * Reports content that compiled and that a provider still cannot reach.
+ * Reports what the reading machine has to be set to, then content that compiled and that
+ * a provider still cannot reach.
  *
  * On stdout with the rest of a run's findings, not on stderr, and without touching the
- * exit code: every file was written, and a warning is about a gap between two fragments
- * rather than about something that went wrong (`src/compile.ts`). Last in the report on
- * purpose, so the thing that wants a decision is what a reader is left with.
+ * exit code: every file was written, a note is about the machine that reads them, and a
+ * warning is about content some provider does not reach rather than about something that
+ * went wrong (`src/compile.ts`). Warnings come last on purpose, so the thing that wants a
+ * decision is what a reader is left with.
  *
  * Both modes print it, for the same reason both print the set-aside line: a `--check`
  * run that reports no drift has said the committed output is current, which is true and
  * is not the same as saying every authored fragment is reachable.
  */
-function reportWarnings(compiled: CompiledTarget, streams: CliStreams): void {
+function reportNotesAndWarnings(compiled: CompiledTarget, streams: CliStreams): void {
+  for (const note of compiled.notes) streams.out(`note: ${note}`);
   for (const warning of compiled.warnings) streams.out(`warning: ${warning}`);
 }
 

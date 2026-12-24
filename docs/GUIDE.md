@@ -73,10 +73,13 @@ limits"), which is why a compile does two things beyond `AGENTS.md`:
   for a real project is far larger. Past its always-on budget it offers the remaining
   rules as file paths to open; a compile warns when a project's rules exceed 60 KB, this
   tool's estimate of that budget.
-- Codex reads `AGENTS.md` only up to a size its own configuration sets, and a compile
-  warns when the file is larger than the default. The setting lives on the machine, not in
-  the repository: put `project_doc_max_bytes = 262144` in `~/.codex/config.toml`, or pass
-  `-c project_doc_max_bytes=262144` wherever Codex is started with arguments of its own.
+- Codex reads `AGENTS.md` only up to a size its own configuration sets. The setting lives
+  on the machine, not in the repository, and the tool does not read it, so a compile prints
+  a `note:` when the file is larger than the default. Where the setting is in place, there
+  is nothing to do, and the output is correct either way. Only a file larger than the
+  recommended value is a `warning:`. Put `project_doc_max_bytes = 262144` in
+  `~/.codex/config.toml`, or pass `-c project_doc_max_bytes=262144` wherever Codex is
+  started with arguments of its own.
 
 ### Files a skill needs beside `SKILL.md`
 

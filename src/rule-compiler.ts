@@ -63,6 +63,9 @@ const ALWAYS_ON_FRONTMATTER = "---\ntrigger: always_on\n---\n";
 /** Codex's default `project_doc_max_bytes` (`docs/PROVIDERS.md`, "Codex: limits"). */
 export const CODEX_DEFAULT_DOC_BYTES = 32 * 1024;
 
+/** The `project_doc_max_bytes` this tool recommends wherever Codex runs (ADR-011). */
+export const CODEX_RECOMMENDED_DOC_BYTES = 256 * 1024;
+
 /**
  * Antigravity's always-on rules budget as bytes of ordinary prose, this tool's estimate
  * of the token budget in `docs/PROVIDERS.md`, "Antigravity: limits".
@@ -257,24 +260,50 @@ export function repositoryOutputFiles(compiled: CompiledRules): OutputFile[] {
 }
 
 /**
+ * What a rules rendering asks of the machine that reads it, one line each (ADR-011).
+ *
+ * Between Codex's default limit and the recommended one, whether the file is read whole
+ * depends on a setting this tool does not read, so it cannot call the size a problem. It
+ * says what the setting has to be and that the output is fine: worded as a warning, the
+ * line had agents on correctly configured machines asking whether to shorten the rules.
+ * It speaks for Codex alone, since past Antigravity's budget the same compile does ask
+ * for shorter rules (`ruleWarnings`).
+ */
+export function ruleNotes(compiled: CompiledRules): string[] {
+  const agentsBytes = Buffer.byteLength(compiled.agents, "utf8");
+  if (
+    agentsBytes <= CODEX_DEFAULT_DOC_BYTES ||
+    agentsBytes > CODEX_RECOMMENDED_DOC_BYTES
+  ) {
+    return [];
+  }
+  return [
+    `${AGENTS_FILE} is ${agentsBytes} bytes. Codex reads all of it where ` +
+      `project_doc_max_bytes = ${CODEX_RECOMMENDED_DOC_BYTES} is set ` +
+      "(~/.codex/config.toml, or -c on Codex's command line); left at its smaller " +
+      "default, it reads only the beginning. That is a setting of the machine running " +
+      "Codex: the compiled output is correct, and Codex needs no shorter rules (ADR-011).",
+  ];
+}
+
+/**
  * What a rules rendering leaves a provider unable to read, one line each (ADR-011).
  *
- * The two limits are facts about the readers rather than about this tool, and both fail
- * silently on their side, which is the reason to say so here (`docs/PROVIDERS.md`,
- * "Codex: limits", "Antigravity: limits"). Codex's is a setting on every machine that
- * runs Codex, not something a repository can carry, so the warning names it.
- * Antigravity's always-on budget is fixed, and past it a rule becomes a pointer the
- * agent opens on demand, so the only lever is the person shortening the rules.
+ * The limits are the readers' own, and both fail silently on their side, which is the
+ * reason to say so here (`docs/PROVIDERS.md`, "Codex: limits", "Antigravity: limits").
+ * Codex's is a setting, so it is a warning only past the value this tool recommends;
+ * below that it is a note (`ruleNotes`). Antigravity's always-on budget is fixed, and
+ * past it a rule becomes a pointer the agent opens on demand, so the only lever is the
+ * person shortening the rules.
  */
 export function ruleWarnings(compiled: CompiledRules): string[] {
   const warnings: string[] = [];
   const agentsBytes = Buffer.byteLength(compiled.agents, "utf8");
-  if (agentsBytes > CODEX_DEFAULT_DOC_BYTES) {
+  if (agentsBytes > CODEX_RECOMMENDED_DOC_BYTES) {
     warnings.push(
-      `${AGENTS_FILE} is ${agentsBytes} bytes, and Codex reads ${CODEX_DEFAULT_DOC_BYTES} ` +
-        "of them unless its own configuration raises project_doc_max_bytes " +
-        "(~/.codex/config.toml, or -c on Codex's command line). Nothing in this " +
-        "repository can raise it (ADR-011).",
+      `${AGENTS_FILE} is ${agentsBytes} bytes, more than the recommended ` +
+        `project_doc_max_bytes = ${CODEX_RECOMMENDED_DOC_BYTES} lets Codex read. ` +
+        "Shorten the rules, or raise the setting further wherever Codex runs (ADR-011).",
     );
   }
   const rulesBytes = compiled.all.reduce(

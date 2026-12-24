@@ -227,7 +227,9 @@ description when it has no skill of its name, since the stand-in needs one. What
 to check is a command whose body (or authored description) has drifted from its skill's:
 that is content those two providers cannot reach, and nothing on disk would show it, so
 the compiler reports it as a warning. A warning withholds no file and fails no run; it is
-the one thing this pipeline says that is neither an output nor a refusal.
+one of the two things this pipeline says that are neither an output nor a refusal. The
+other is a note, which names a setting the reading machine needs and finds no fault with
+the output (ADR-011).
 
 The machine-level mapping sends the same renderings to each provider's own global
 directory, and each of those paths was run against a fixture placed at it

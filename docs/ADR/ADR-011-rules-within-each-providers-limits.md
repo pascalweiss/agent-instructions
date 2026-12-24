@@ -6,7 +6,7 @@ title: "ADR-011: Rules reach Codex and Antigravity within their limits"
 
 **Status:** Accepted
 
-**Date:** 2026-09-26, revised 2026-10-12, rewritten in place 2026-10-15
+**Date:** 2026-09-26, revised 2026-10-12, rewritten in place 2026-10-15, revised 2026-12-24
 
 **Requirements:** FR-3, FR-4, FR-23 (FR-24 and FR-7 retired in the revision)
 
@@ -94,6 +94,21 @@ given the fallback setting. Which of a repository's files an
 orchestrator hands its agents is decided in that orchestrator's own configuration; this
 tool's job ends at every provider's files being present and correct.
 
+### How a compile reports Codex's limit (decided 2026-12-24)
+
+Until AINST-61 a compile warned about every `AGENTS.md` larger than Codex's default limit,
+on machines that had raised it too. Agents took the line for a finding and asked whether to
+shorten the rules. Three ways out were weighed:
+
+- **Reword the line and read nothing.** Chosen. The output of a compile stays independent
+  of the machine it runs on, and the line stays true wherever the file is read.
+- **Let the integrator declare the limit Codex runs with**, as an option or a variable. The
+  line would disappear, but the value would stand in two places, and when they drift apart
+  the tool is silent about a file Codex cuts.
+- **Read `project_doc_max_bytes` from Codex's configuration.** It gives up the decision
+  below that the tool reads no other tool's configuration, and it answers only for the
+  machine that compiles, while a repository's `AGENTS.md` is read on others.
+
 ## Decision
 
 **Every rule fragment reaches Antigravity as its own file, `.agents/rules/<name>.md` with
@@ -108,6 +123,12 @@ and the implementation ticket checks for one.
 `~/.codex/config.toml`, which the machine-level onboarding sets and `docs/GUIDE.md` states;
 wherever Codex is started with arguments of its own, it is
 `-c project_doc_max_bytes=262144`.
+
+**A compile reports a size, not a truncation it cannot know about.** An `AGENTS.md` above
+Codex's default and within the 262144 bytes recommended here is a `note:`: it names the
+setting, says what happens without it, and says that the compiled output is correct. Above
+262144 bytes the recommended setting does not cover the file either, so that is a
+`warning:`. Neither changes the exit code.
 
 **The tool reads no other tool's configuration and writes no file for one.** A
 repository's output is the same whether or not something later hands an agent only part
@@ -132,7 +153,8 @@ beside it for the same reason `AGENTS.md` stays in a repository.
   recorded, pruned, checked.
 - Codex's limit is a setting wherever Codex runs, not something a repository can carry.
   That is a step in the machine-level onboarding and in whatever else starts Codex, and
-  nothing in a repository can check it.
+  nothing in a repository can check it. The note therefore also appears where the setting
+  is in place, and there it asks for nothing.
 - A repository compiled by an earlier version still lists `AGENTS.pod.md` in its manifest.
   Its next compile prunes the file like any other output the tool no longer produces, and
   `compile --check` passes after it; nothing has to be done by hand (covered in
@@ -160,3 +182,9 @@ with stay in the Options Considered table, and the 60 KB threshold stays in the
 Consequences, since it is this tool's own estimate. The machine-level paragraph now says
 that the tool treats Codex's global file as subject to the same limit, which no round has
 measured, rather than stating it as Codex's behaviour.
+
+**Revised 2026-12-24, in AINST-61.** What a compile says about Codex's limit is now part of
+the decision: a note up to the recommended setting, a warning only beyond it, with the two
+rejected ways kept above. That the tool reads no other tool's configuration is unchanged,
+and it is the reason for the choice. Pulled along: `docs/GUIDE.md` ("How much of the rules
+each provider reads") and `docs/ARCHITECTURE.md`, which now names notes beside warnings.

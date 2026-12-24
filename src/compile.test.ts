@@ -200,6 +200,7 @@ test("an empty area renders two empty entry files rather than failing", () => {
   ]);
   assert.deepEqual(compiled.setAside, []);
   assert.deepEqual(compiled.warnings, []);
+  assert.deepEqual(compiled.notes, []);
 });
 
 test("a malformed fragment refuses the whole run and names every problem", () => {

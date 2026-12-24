@@ -17,7 +17,7 @@ import {
   repositoryPackagesProblem,
 } from "./package-reader.ts";
 import type { OutputFile } from "./rendering.ts";
-import { compileRules, ruleWarnings } from "./rule-compiler.ts";
+import { compileRules, ruleNotes, ruleWarnings } from "./rule-compiler.ts";
 import {
   blockWarningsFor,
   capabilityFilesFor,
@@ -82,12 +82,20 @@ export interface CompiledTarget {
    *
    * A warning never fails a run and never withholds a file: every artifact a provider
    * reads is written either way, and what is reported is a gap no output file could
-   * show, between kinds (`commandFusionWarnings`) or between a provider block and the
-   * target it was compiled for (`unreachedBlockWarnings`). That is the difference from a
+   * show: rules larger than a provider reads (`ruleWarnings`), a command that differs
+   * from its skill (`commandFusionWarnings`), or a provider block that reaches nothing
+   * under the target it was compiled for (`unreachedBlockWarnings`). That is the difference from a
    * `FragmentProblem`, which is a fragment that produced nothing and stops the compile
    * outright.
    */
   warnings: readonly string[];
+  /**
+   * What the output needs from the machine that reads it, one line each (`ruleNotes`).
+   *
+   * Apart from `warnings` because nothing in the target is wrong: whether anything has to
+   * be done depends on a configuration this tool does not read (ADR-011).
+   */
+  notes: readonly string[];
 }
 
 /**
@@ -158,6 +166,7 @@ export function compileTarget(target: Target): CompiledTarget {
     setAside: area.fragments.filter(
       (fragment) => !COMPILED_KINDS.includes(fragment.kind),
     ),
+    notes: ruleNotes(rules),
     warnings: [
       ...ruleWarnings(rules),
       ...commandFusionWarnings(skills, commands),

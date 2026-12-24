@@ -220,6 +220,43 @@ test("a command whose body has drifted from its skill's is reported by --check t
   assert.match(report, /warning: .*their bodies differ/);
 });
 
+test("a large AGENTS.md is a note in both modes and changes no exit code", () => {
+  const target = sampleTarget();
+  writeFileSync(
+    join(target, AUTHORING_AREA, "rules", "long.md"),
+    `---\nkind: rule\n---\n\n${"x".repeat(40_000)}\n`,
+    "utf8",
+  );
+
+  for (const args of [["compile", target], ["compile", "--check", target]]) {
+    const captured = capture();
+    assert.equal(run(args, captured.streams), 0);
+    const report = captured.out.join("\n");
+    assert.match(report, /^note: AGENTS\.md is \d+ bytes\./m);
+    assert.doesNotMatch(report, /warning:/);
+  }
+});
+
+// The two lines meet for every project between Antigravity's budget and Codex's recommended
+// setting, so the note must not deny what the warning after it asks for.
+test("the Codex note comes before the Antigravity warning and does not contradict it", () => {
+  const target = sampleTarget();
+  writeFileSync(
+    join(target, AUTHORING_AREA, "rules", "long.md"),
+    `---\nkind: rule\n---\n\n${"x".repeat(70_000)}\n`,
+    "utf8",
+  );
+
+  const captured = capture();
+  assert.equal(run(["compile", target], captured.streams), 0);
+  const [note, warning, ...rest] = captured.out.filter((line) => /^(note|warning): /.test(line));
+
+  assert.deepEqual(rest, []);
+  assert.match(note ?? "", /^note: .*Codex needs no shorter rules/);
+  assert.doesNotMatch(note ?? "", /needs no shortening/);
+  assert.match(warning ?? "", /^warning: .*Antigravity.*Only shorter rules change that/);
+});
+
 test("a second compile against an unchanged area writes nothing at all", () => {
   const target = sampleTarget();
   run(["compile", target], capture().streams);

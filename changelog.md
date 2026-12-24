@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **An `AGENTS.md` beyond Codex's default limit is a `note:`, no longer a `warning:`**
+  (AINST-61; ADR-011 revised). The old line said that Codex reads only the first part of
+  the file, on every compile, also where `project_doc_max_bytes` was already raised as
+  `docs/GUIDE.md` recommends, and it read as a request to shorten the rules. The note names
+  the setting and says that the compiled output is correct. A file larger than the
+  recommended 262144 bytes is still a `warning:`. Exit codes and written files are
+  unchanged, so there is nothing to recompile; a script that searches the output for the
+  old line has to look for `note:`.
+
 ## 0.3.0
 
 - **The tool is public**, at `github.com/pascalweiss/agent-instructions`, under the MIT
