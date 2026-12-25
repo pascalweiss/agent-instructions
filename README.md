@@ -1,5 +1,10 @@
 # agent-instructions
 
+[![Tests](https://github.com/pascalweiss/agent-instructions/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pascalweiss/agent-instructions/actions/workflows/tests.yml?query=branch%3Amain)
+[![Latest version](https://img.shields.io/github/v/release/pascalweiss/agent-instructions)](https://github.com/pascalweiss/agent-instructions/releases/latest)
+[![Licence](https://img.shields.io/github/license/pascalweiss/agent-instructions)](LICENSE)
+[![Supported Node versions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpascalweiss%2Fagent-instructions%2Fmain%2Fpackage.json&query=%24.engines.node&label=node)](package.json)
+
 Write the instructions for your AI coding agents once, and compile them into the files
 Claude Code, Codex, Antigravity and OpenCode each read.
 

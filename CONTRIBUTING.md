@@ -34,6 +34,9 @@ proves the build, the `bin` entry and the shebang still work together, and that 
 works from outside the repository it targets. Those tests skip when `dist/` is absent, so
 use `npm run check` (which builds first) as the gate before handing work over.
 
+GitHub Actions runs the same command on every pull request, on Linux and macOS and from the
+oldest supported Node upwards (`.github/workflows/tests.yml`).
+
 `npm run probe` asks the installed CLIs what they load of the files a compile writes, and is
 for the day after one of them was upgraded ([`docs/PROVIDERS.md`](docs/PROVIDERS.md),
 "Running a round"). It lives in `experiments/`; `npm run check` typechecks it and runs its

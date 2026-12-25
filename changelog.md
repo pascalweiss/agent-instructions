@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The public repository tests every change on GitHub Actions**, on Linux and macOS with
+  Node 22.18.0, 24 and 26, and `README.md` shows the result beside the latest version, the
+  licence and the supported Node versions (AINST-63). The tool itself is unchanged.
 - **`npm run probe` checks what the installed CLIs load of the compiled files** (AINST-54).
   In a clone of the repository it compiles two fixtures into a scratch directory, runs Claude
   Code, Codex, Antigravity and OpenCode against them, and names every compiled file meant for
