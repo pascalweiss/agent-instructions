@@ -136,8 +136,6 @@ orchestrator that hands tickets to agents. Neither is needed to follow the text.
 
 To work on it, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-Merge requests of the Agentflow factory are opened by this project's own GitLab bot user.
-
 ## License
 
 [MIT](LICENSE)
