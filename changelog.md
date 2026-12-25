@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`docs/PROVIDERS.md` records an eleventh round, the first in which `npm run probe` asked
+  Antigravity** (AINST-66), with agy 1.6.4: it loaded every compiled file meant for it, at
+  both levels and without a login. Of a skill that a repository and the machine level both
+  have, it lists the repository's copy alone, as OpenCode does. Nothing the tool writes
+  changed, so there is nothing to recompile.
 - **The public repository tests every change on GitHub Actions**, on Linux and macOS with
   Node 22.18.0, 24 and 26, and `README.md` shows the result beside the latest version, the
   licence and the supported Node versions (AINST-63). The tool itself is unchanged.
@@ -10,7 +15,7 @@
   Code, Codex, Antigravity and OpenCode against them, and names every compiled file meant for
   a CLI that it did not load. Run it after upgrading one of them (`docs/PROVIDERS.md`, "Running a round"). It
   is development tooling and not part of the installed command, so there is nothing to
-  recompile. Its Antigravity part has not been run against a real agy yet.
+  recompile.
 - **`docs/PROVIDERS.md` records a tenth round** (AINST-54), with Claude Code 2.1.357, Codex
   0.179.0 and OpenCode 2.0.28: each loaded every compiled file it was asked about. A skill of
   one name in a repository and at machine level is listed twice by Codex, while OpenCode

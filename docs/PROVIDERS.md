@@ -129,7 +129,8 @@ scratch homes: in a workspace `AGENTS.md`, `GEMINI.md` and an
 without it was not, each answer naming the file in a `<RULE[path]>` tag. **The workspace
 caveat above no longer holds for `AGENTS.md`**: a bare `agy -p` in a git working directory
 loaded its `AGENTS.md` as well, tagged with its path, in both of two runs; `GEMINI.md` and
-`.agents/rules/` were asked about with a workspace only. Its global entry files, which do
+`.agents/rules/` were asked about with a workspace only. **`AGENTS.md` with a workspace
+re-verified (2026-12-26)**, eleventh round, `agy 1.6.4`. Its global entry files, which do
 not share the caveat, are under "Antigravity: machine-level paths".
 
 ### OpenCode: entry file
@@ -190,7 +191,9 @@ all, `AGENTS.md` included, so it is not a way to select rules. `.agents/workflow
 deprecated in favour of skills by the CLI's own migration skill. **Re-verified
 (2026-10-12)**, eighth round, `agy 1.3.3`, with a workspace: the file with
 `trigger: always_on` was loaded and the same directory's file without it was not
-("Antigravity: entry file"). How many rule files it takes is under "Antigravity: limits";
+("Antigravity: entry file"). A file with it, and `AGENTS.md` holding the same rule beside
+it, were both sent in the eleventh round too (**re-verified (2026-12-26)**, `agy 1.6.4`).
+How many rule files it takes is under "Antigravity: limits";
 its global twin is under "Antigravity: machine-level paths".
 
 ### OpenCode: rules directory
@@ -296,7 +299,15 @@ Project-scoped `.agents/skills/`, beside a plugin architecture and a global dire
 ("Antigravity: commands"). **Verified**: with a real workspace set, `.agents/skills/` name
 and description were listed automatically at session start, body on-demand, the same
 progressive-disclosure shape as Claude Code's. `.agents/skills/` with a workspace
-**re-verified (2026-10-12)**, eighth round, `agy 1.3.3`.
+**re-verified (2026-10-12)**, eighth round, `agy 1.3.3`, and again **(2026-12-26)**,
+eleventh round, `agy 1.6.4`, whose request lists each skill with its name, its file and its
+description.
+
+**Between a repository and the machine the repository wins** (**Verified (2026-12-26)**,
+eleventh round, `agy 1.6.4`): of one skill compiled with different content for both, to
+`.agents/skills/` and `~/.gemini/config/skills/`, the repository's copy was the one listed
+in five of five runs, and the machine-level copy was not listed at all. With the
+repository's copy deleted, the machine's was listed in five of five.
 
 ### OpenCode: skills
 
@@ -389,7 +400,8 @@ session lists it among its skills, while every skill there declaring
 The consequence is for a file several providers share. Nothing a reader does not understand
 breaks it, but a field one provider defines can change another's behaviour: a
 `disable-model-invocation: true` meant for one reader of `.agents/skills/` hides the skill
-from Antigravity as well. This table was not re-run in the eighth round.
+from Antigravity as well. This table was not re-run in the eighth round. The eleventh
+agrees with its last row for Antigravity ("Antigravity: commands").
 
 ## Commands
 
@@ -415,8 +427,12 @@ eighth round).
 
 ### Antigravity: commands
 
-Same fusion as Codex: a skill auto-converts into a slash command (vendor docs, not re-run in
-the eighth round).
+Same fusion as Codex: a skill auto-converts into a slash command. **Verified (2026-12-26)**,
+eleventh round, `agy 1.6.4`: a prompt of `/<name>` put the body of that skill and the path of
+its file into the request, for one in `.agents/skills/` and one in
+`~/.gemini/config/skills/`. Both carried `disable-model-invocation: true` and were missing
+from the list of skills the model is shown ("Skills: frontmatter beyond name and
+description"), so the field hides a skill from the model and not from the user.
 
 ### OpenCode: commands
 
@@ -492,8 +508,11 @@ description were listed automatically, body on-demand, same shape as Skills. **V
 workspace caveat reproduced exactly: bare `agy agent` lists nothing in any of the four
 fixtures, `agy --new-project agent` lists the probe agent in the `.agents/agents/` fixture
 and nothing in the other three. **Re-verified (2026-10-12)**, `agy 1.3.3`, through
-`agy agent`, which needs no credentials: `.agents/agents/` with `--new-project` only. Its
-global directories are under "Antigravity: machine-level paths".
+`agy agent`, which needs no credentials: `.agents/agents/` with `--new-project` only.
+**`.agents/agents/` with `--new-project` re-verified (2026-12-26)**, eleventh round,
+`agy 1.6.4`, through `agy agent` and in the request, which carried the subagent's name and
+description and not its body. Its global directories are under "Antigravity: machine-level
+paths".
 
 ### OpenCode: subagents
 
@@ -682,15 +701,18 @@ instruction file of its own. **Re-verified (2026-10-12)**, eighth round, `agy 1.
 scratch homes: four entry files are loaded, each from its own fixture and each tagged
 `user_global`: `~/.gemini/GEMINI.md`, `~/.gemini/AGENTS.md`, `~/.gemini/config/GEMINI.md`
 and `~/.gemini/config/AGENTS.md`. The CLI's own documentation names `~/.gemini/config/` as
-its global location.
+its global location. **`~/.gemini/GEMINI.md` re-verified (2026-12-26)**, eleventh round,
+`agy 1.6.4`, still tagged `user_global`.
 
 **Rules directory.** **The global twin of the rules directory is `~/.gemini/config/rules/`**
-(**Verified (2026-09-26)**, on this machine rather than in a scratch home, since `agy` will
-not run unauthenticated there): an always-on rule placed at `~/.gemini/config/rules/` was
-listed by a session in an empty workspace, and one placed at
-`~/.gemini/antigravity-cli/rules/` beside the global skills and agents directories was not.
-Both probe files were removed afterwards. **Re-verified (2026-10-12)**: globally
-`~/.gemini/config/rules/` is loaded and `~/.gemini/antigravity-cli/rules/` is not.
+(**Verified (2026-09-26)**, on this machine rather than in a scratch home, since `agy` would
+not run unauthenticated there, which its LLM gateway has changed, "Running a round"): an
+always-on rule placed at `~/.gemini/config/rules/` was listed by a session in an empty
+workspace, and one placed at `~/.gemini/antigravity-cli/rules/` beside the global skills and
+agents directories was not. Both probe files were removed afterwards. **Re-verified
+(2026-10-12)**: globally `~/.gemini/config/rules/` is loaded and
+`~/.gemini/antigravity-cli/rules/` is not. The former **re-verified (2026-12-26)**, eleventh
+round, `agy 1.6.4`.
 
 **A scratch home is not neutral for agy**: on its first start, unless
 `~/.gemini/config/.migrated` exists, it moves `~/.gemini/antigravity-cli/skills/`,
@@ -718,7 +740,9 @@ while the symlink agy's migration leaves behind is in place does a file written 
 path land in, and get read from, `~/.gemini/config/skills/`. Without the marker agy
 migrates the old directory on its first start (above), which is how a fresh scratch home
 still appears to read it. `~/.agents/skills/`, `~/.claude/skills/` and `~/.codex/skills/`
-are still not read.
+are still not read. **`~/.gemini/config/skills/` re-verified (2026-12-26)**, eleventh round,
+`agy 1.6.4`. Which copy is listed when a repository has a skill of the same name is under
+"Antigravity: skills".
 
 **Subagents.** **Verified (2026-09-23)**: the plugin bundle is not its only global
 location. `~/.gemini/antigravity-cli/agents/<name>/agent.md`, a sibling of the global
@@ -733,7 +757,8 @@ credentials: globally both `~/.gemini/antigravity-cli/agents/` and
 agy's first-start migration moves the old directory's content (above). The old directory
 is still read in this version, against a home holding `~/.gemini/config/.migrated` as
 well, but its skills sibling already is not, so `~/.gemini/config/agents/` is the one to
-rely on. `~/.agents/agents/` is still not read.
+rely on. `~/.agents/agents/` is still not read. **`~/.gemini/config/agents/` re-verified
+(2026-12-26)**, eleventh round, `agy 1.6.4`.
 
 **Directory location.** **No variable of its own was found that moves `~/.gemini`**
 (**Verified (2026-10-16)**, ninth round, `agy 1.3.5`, `experiments/machine-dir-antigravity`).
@@ -921,7 +946,7 @@ together over five runs, to report which one wins.
 - **It asks no model and needs no login**, and copies no credentials. Claude Code answers
   through its `init` event and the `InstructionsLoaded` hook, Codex through `codex debug
   prompt-input`, OpenCode through a private server and through the request it sends to a
-  local endpoint that records it.
+  local endpoint that records it, Antigravity through `agy agent` and through such a request.
 - **It writes nothing outside its scratch directory**, which lies in the system's temporary
   directory and is removed at the end, also after an interrupt. Every CLI gets a home there
   and an environment of its own, so no live configuration takes part.
@@ -929,12 +954,15 @@ together over five runs, to report which one wins.
   **`--omit <path>`** deletes a compiled file before the CLIs run, which shows that the probe
   would notice. The path is written as the report writes it, `~/<path>` for a file of the
   machine target.
-- **Antigravity on macOS**: agy in a scratch home opens the dialog "Keychain Not Found",
-  where only Cancel is safe, "Reset To Defaults" resetting the login keychain. The probe
-  warns before it starts agy, and `--skip agy` leaves it out.
-- **The Antigravity part has not been run yet.** It is written to set a local endpoint as
-  agy's LLM gateway, so that agy would need no login, and is tested against a stand-in only.
-  Until a round has run it, nothing in this document rests on it.
+- **Antigravity on macOS**: agy in a scratch home may open the dialog "Keychain Not Found",
+  where only Cancel is safe, "Reset To Defaults" resetting the login keychain. It
+  was known before the eleventh round, though no round below recorded it or its version, and
+  the eleventh did not see it. The probe warns before it starts agy, and `--skip agy` leaves
+  it out.
+- **agy needs no login because the local endpoint is set as its LLM gateway**, through
+  `AGY_LLM_GATEWAY_URL`, `AGY_LLM_GATEWAY_API_KEY` and `AGY_LLM_GATEWAY_MODELS`. The
+  variables come from the strings of its binary, not from vendor docs. Should a version drop
+  them, agy sends nothing to the endpoint and the probe reports "no answer".
 
 **A verification round recorded below from the tenth on comes from the probe**: a new
 heading with the date, the CLI versions it printed, which CLIs were skipped, and what
@@ -1265,7 +1293,7 @@ A tenth round on 2026-12-24 was the first run of the probe ("Running a round"), 
 against `claude 2.1.357`, `codex-cli 0.179.0` and `opencode 2.0.28`, on macOS. It was
 repeated on 2026-12-25 with the same versions, once the probe also asked about each copy of
 the shared skill alone. **Antigravity
-was skipped**, so every claim about it stands on the rounds before.
+was skipped**, and followed in the eleventh round.
 
 **All three loaded every file they were asked about**, at both levels: the entry files and
 Claude Code's rules directories, and the skill, command and subagent files, each copy of the
@@ -1290,15 +1318,38 @@ both in the scratch directory, Claude Code still created a directory per project
 `/private/tmp/claude-<uid>/`, until `CLAUDE_CODE_TMPDIR` was set as well. A round compares
 what exists outside before and after, rather than trusting the variables it set.
 
+### Eleventh round, 2026-12-26: Antigravity through the probe
+
+The Antigravity part of the probe, skipped in the tenth round, ran on 2026-12-26 for
+AINST-66, against `agy 1.6.4` on macOS, with somebody at the screen. The other three CLIs
+were skipped (`--skip claude --skip codex --skip opencode`). **The dialog "Keychain Not
+Found" did not appear**, nor did a login page, in any of three runs of the probe, which start
+agy both with the gateway set and, for `--version` and `agy agent`, without it. Why it stayed
+away was not established, so the probe goes on warning of it.
+
+**agy loaded all 14 compiled files meant for it**: in the repository `AGENTS.md`, both
+files in `.agents/rules/`, the skills in `.agents/skills/`, a command's among them, and the
+subagent in `.agents/agents/`; at machine level `~/.gemini/GEMINI.md` and the rules, skills,
+command and subagent under `~/.gemini/config/`. As a check of the probe itself, another run
+deleted seven of them first, and exactly those seven were reported as not loaded.
+
+**The LLM gateway works without a login**, where the redirect tried in the eighth round
+(`GOOGLE_GEMINI_BASE_URL`) still asked for a sign-in. agy sent its whole prompt to the local
+endpoint, so its rules and skills are now read from what it sends, like OpenCode's, and no
+longer asked of a model. No credentials were copied. New were the answers about a skill
+both levels have ("Antigravity: skills") and about invoking one as a slash command
+("Antigravity: commands"). No claim about a path changed.
+
 ### Not re-run in the eighth round
 
 These still stand on an earlier round or on vendor documentation: the frontmatter table
-under "Skills: frontmatter beyond name and description"; Antigravity's 24 KB and
-20,000-token limits, its `.agents/rules.json` exclusion and its `--agent` role; Claude
-Code's loading of a subdirectory's `AGENTS.md` when a file there is read, which needs a
-session that reads files; what Claude Code lists for a skill or command without a
-`description`, which no round has run; the fusion of skills and slash commands in Codex
-and Antigravity; and the paths no fixture has ever covered (`/etc/codex/skills`,
+under "Skills: frontmatter beyond name and description" (the eleventh saw its last row
+again for Antigravity); Antigravity's 24 KB and 20,000-token limits, its
+`.agents/rules.json` exclusion and its `--agent` role; Claude Code's loading of a
+subdirectory's `AGENTS.md` when a file there is read, which needs a session that reads
+files; what Claude Code lists for a skill or command without a `description`, which no
+round has run; the fusion of skills and slash commands in Codex (Antigravity's was run in
+the eleventh); and the paths no fixture has ever covered (`/etc/codex/skills`,
 `~/.codex/prompts/`, Antigravity's plugin bundles).
 
 ### Lessons from the first round

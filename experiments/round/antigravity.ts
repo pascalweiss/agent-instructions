@@ -2,10 +2,9 @@
  * Antigravity: `agy agent` lists subagents, and rules and skills are read from the request
  * agy sends to a recording endpoint, set as its LLM gateway so that it needs no login.
  *
- * **The gateway half has not been run against a real agy yet** (`docs/PROVIDERS.md`,
- * "Running a round"): the variables are the ones the binary of agy 1.6.4 names, and what
- * its request looks like is taken from what earlier rounds saw agy quote. A run in which
- * agy sends nothing therefore ends as "no answer", never as "not loaded".
+ * The gateway variables are undocumented, read out of agy's binary, so a later version may
+ * drop them. A run in which agy sends nothing therefore ends as "no answer", never as "not
+ * loaded".
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -16,9 +15,9 @@ import { marker, ruleMarkers, SCOPES, skillMarker, type Copies, type Expectation
 import { cleanEnvironment, locateIn, NoAnswerError, run, type Workspace } from "./processes.ts";
 import type { Judgement, ProviderProbe } from "./provider.ts";
 
-/** What macOS shows for an agy whose home has no login keychain. */
+/** What macOS may show for an agy whose home has no login keychain; the eleventh round did not see it. */
 export const KEYCHAIN_WARNING = [
-  "agy in a scratch home opens the macOS dialog \"Keychain Not Found\", possibly several times.",
+  "agy in a scratch home may open the macOS dialog \"Keychain Not Found\", possibly several times.",
   "Only Cancel is safe there: \"Reset To Defaults\" resets your login keychain.",
   "Leave agy out with --skip agy.",
 ];

@@ -14,9 +14,8 @@ import type { Judgement } from "./provider.ts";
 import { exitCode, report, type Outcome } from "./report.ts";
 
 /*
- * The answers below are cut down from what the CLIs printed in the tenth round, with the
- * paths replaced. Antigravity's are the exception: they are made up from what earlier
- * rounds saw it quote, since the probe has not been run against a real agy yet.
+ * The answers below are cut down from what the CLIs printed or sent in the tenth round,
+ * Antigravity's in the eleventh, with the paths replaced.
  */
 
 const workspace = { home: "/w/home", repository: "/w/repo", scratch: "/w/tmp" };
@@ -188,13 +187,52 @@ test("OpenCode: a list without its built-in entry is still filling, and no reque
 
 // Antigravity
 
-const rule = (source: string, text: string): string => `<RULE[${source}]>\n${text}\n</RULE[${source}]>`;
-const session = [
-  rule("/w/repo/AGENTS.md", "MAGIC-REPO-RULE-CORE MAGIC-REPO-RULE-PLAIN"),
-  rule("/w/repo/.agents/rules/probe-repo-core.md", "MAGIC-REPO-RULE-CORE"),
-  rule("user_global", "MAGIC-MACHINE-RULE-CORE MAGIC-MACHINE-RULE-PLAIN"),
-  "probe-repo-skill: MAGIC-REPO-SKILL-LISTED",
-].join("\n");
+const session = `<USER_REQUEST>
+x
+</USER_REQUEST>
+Available subagents:
+- probe-repo-subagent: MAGIC-REPO-SUBAGENT-LISTED, the probe subagent of the repository target.
+
+</subagents>
+<skills>
+Available skills:
+- probe-dupe (/w/repo/.agents/skills/probe-dupe/SKILL.md): MAGIC-REPO-DUPE-LISTED, the repository copy of a skill both targets have.
+- probe-repo-skill (/w/repo/.agents/skills/probe-repo-skill/SKILL.md): MAGIC-REPO-SKILL-LISTED, the probe skill of the repository target.
+
+</skills>
+<user_rules>
+<RULE[user_global]>
+# Probe machine core rule
+
+MAGIC-MACHINE-RULE-CORE
+
+# Probe machine plain rule
+
+MAGIC-MACHINE-RULE-PLAIN
+
+</RULE[user_global]>
+<RULE[/w/repo/AGENTS.md]>
+# Probe repo core rule
+
+MAGIC-REPO-RULE-CORE
+
+# Probe repo plain rule
+
+MAGIC-REPO-RULE-PLAIN
+
+</RULE[/w/repo/AGENTS.md]>
+<RULE[/w/repo/.agents/rules/probe-repo-core.md]>
+# Probe repo core rule
+
+MAGIC-REPO-RULE-CORE
+
+</RULE[/w/repo/.agents/rules/probe-repo-core.md]>
+</user_rules>`;
+const invoked = `/probe-repo-command is a [Slash Command]:
+<SKILL>The user has explicitly invoked the (probe-repo-command) skill. You must strictly follow the instructions in this skill to process their request. The path to the skill file is:
+/w/repo/.agents/skills/probe-repo-command/SKILL.md
+Here are its contents:
+MAGIC-REPO-COMMAND-BODY</SKILL>`;
 const antigravityExpected = expected(
   "antigravity",
   [
@@ -204,9 +242,9 @@ const antigravityExpected = expected(
   [".gemini/GEMINI.md"],
 );
 const agyAnswer = {
-  agents: "Available agents:\n  probe-repo-subagent  MAGIC",
+  agents: "probe-machine-subagent\nprobe-repo-subagent\n",
   session: [session],
-  commands: new Map([["probe-repo-command", ["MAGIC-REPO-COMMAND-BODY"]]]),
+  commands: new Map([["probe-repo-command", [invoked]]]),
 };
 
 test("Antigravity: rules by their tag, skills, an invoked command and the agent list", () => {
@@ -231,7 +269,8 @@ test("Antigravity: no request or an unreadable one is no answer, a silent comman
   const silent = judge({ commands: new Map() })().filter(({ loaded }) => !loaded);
   assert.deepEqual(silent.map(({ unanswered }) => unanswered), ["agy sent no request for /probe-repo-command"]);
   assert.throws(() => duplicateCopies([]), NoAnswerError);
-  assert.deepEqual([...duplicateCopies(["MAGIC-MACHINE-DUPE-LISTED"])], ["machine"]);
+  assert.deepEqual([...duplicateCopies([session])], ["repository"]);
+  assert.deepEqual([...duplicateCopies([session.replaceAll("MAGIC-REPO-DUPE", "MAGIC-MACHINE-DUPE")])], ["machine"]);
 });
 
 test("Antigravity: the run goes to the recording endpoint, with a stand-in for agy", async () => {
@@ -240,7 +279,7 @@ test("Antigravity: the run goes to the recording endpoint, with a stand-in for a
     const own: Workspace = { home: join(scratch, "home"), repository: join(scratch, "repo"), scratch: join(scratch, "tmp") };
     for (const directory of Object.values(own)) mkdirSync(directory);
     const agy = join(scratch, "agy.mjs");
-    // Sends its prompt and one rule where the gateway variable points, as agy is meant to.
+    // Sends its prompt and one rule where the gateway variable points, as agy does.
     writeFileSync(agy, `#!${process.execPath}
 const args = process.argv.slice(2);
 if (args.includes("agent")) console.log("probe-repo-subagent");
