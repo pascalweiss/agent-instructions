@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **`npm run probe` checks what the installed CLIs load of the compiled files** (AINST-54).
+  In a clone of the repository it compiles two fixtures into a scratch directory, runs Claude
+  Code, Codex, Antigravity and OpenCode against them, and names every compiled file meant for
+  a CLI that it did not load. Run it after upgrading one of them (`docs/PROVIDERS.md`, "Running a round"). It
+  is development tooling and not part of the installed command, so there is nothing to
+  recompile. Its Antigravity part has not been run against a real agy yet.
+- **`docs/PROVIDERS.md` records a tenth round** (AINST-54), with Claude Code 2.1.357, Codex
+  0.179.0 and OpenCode 2.0.28: each loaded every compiled file it was asked about. A skill of
+  one name in a repository and at machine level is listed twice by Codex, while OpenCode
+  lists the repository's alone.
+
 ## 0.4.0
 
 - **A repository can make Codex's default size limit binding** (AINST-56; ADR-011 revised,

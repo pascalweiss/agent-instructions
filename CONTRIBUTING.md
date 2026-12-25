@@ -17,7 +17,7 @@ npm ci          # installs the compiler and the type definitions, and builds onc
 ```
 
 ```bash
-npm test        # runs the tests straight from src/, no build step
+npm test        # runs the tests straight from the sources, no build step
 npm run build   # emits dist/, which is what the linked command runs
 npm run check   # build, then typecheck, then tests: run this before a pull request
 ```
@@ -33,6 +33,11 @@ enforces that at compile time rather than leaving it to be discovered at run tim
 proves the build, the `bin` entry and the shebang still work together, and that a compile
 works from outside the repository it targets. Those tests skip when `dist/` is absent, so
 use `npm run check` (which builds first) as the gate before handing work over.
+
+`npm run probe` asks the installed CLIs what they load of the files a compile writes, and is
+for the day after one of them was upgraded ([`docs/PROVIDERS.md`](docs/PROVIDERS.md),
+"Running a round"). It lives in `experiments/`; `npm run check` typechecks it and runs its
+tests, which start no CLI.
 
 Test input lives in `test/fixtures/` and is committed. Output a test run produces goes to
 `.tmp/`, which is gitignored; `src/test-support/paths.ts` is the single place both

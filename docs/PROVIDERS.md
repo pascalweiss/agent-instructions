@@ -54,6 +54,15 @@ from its own fixture, and nothing from `GEMINI.md`, `.agents/rules/` or `.codex/
 same hook covers the rules directory and the machine-level files ("Claude Code: rules
 directory", "Claude Code: machine-level paths").
 
+**It loads no instruction file from a session's scratchpad** (**Verified (2026-12-24)**,
+tenth round, `claude 2.1.357`): in a repository under a directory laid out as
+`claude/s/<12 digits>/scratchpad`, `CLAUDE.md` was not loaded, no `InstructionsLoaded` hook
+fired, and the debug log said `not loading <path>` with that reason for each file, while
+the skills, commands and subagents beside it were listed as usual. The same repository in
+another temporary directory was loaded in full. The log names two more such places, a
+`claude/<project>/<session id>/scratchpad` and any folder named `.artifact-work`, neither
+of which was tried. When this began was not established.
+
 **`AGENTS.md` is a fallback, not a second entry file** (**Verified (2026-10-03)**, seventh
 round, `claude 2.1.283`; vendor docs say since `2.1.277`). Under the default setting
 Claude Code reads `AGENTS.md` and `.claude/AGENTS.md` only when no `CLAUDE.md`,
@@ -271,7 +280,14 @@ without modification." **Verified false for Claude Code specifically**: Claude C
 discovered `.agents/skills/` in testing, in any listing, only found by actively searching
 the whole repository. **Re-verified (2026-10-12)** against `codex-cli 0.160.0`, which
 labels each skill with its root in `prompt-input`: `.agents/skills/` is read, and neither
-`.claude/skills/` nor `.opencode/skills/` is.
+`.claude/skills/` nor `.opencode/skills/` is. **Since then the list has lost its
+descriptions** (**Verified (2026-12-24)**, tenth round, `codex-cli 0.179.0`): each skill is
+rendered as its name and its file alone, for the CLI's own skills as well.
+
+**It does not deduplicate by name** (**Verified (2026-12-24)**, tenth round,
+`codex-cli 0.179.0`): a skill in a repository's `.agents/skills/` and one of the same name
+and other content in `~/.agents/skills/` were both listed, each with its own file, in five
+of five runs. Which of the two the model opens was not asked.
 
 ### Antigravity: skills
 
@@ -325,6 +341,10 @@ over ten runs at each level the `.agents/skills/` copy of `experiments/skill-bot
 won every time, and the CLI's discovery code walks `.claude`, then `.agents`, then
 `.opencode`, a later directory replacing an earlier one. That is a property of one version,
 so the conclusion above stands: anything written for OpenCode has to be in both.
+**Between a repository and the machine the repository wins** (**Verified (2026-12-24)**,
+tenth round, `opencode 2.0.28`): of one skill compiled with different content for both, to
+`.agents/skills/` and `.claude/skills/` in each, the repository's `.agents/skills/` copy was
+the one listed in five of five runs, and the machine-level copy was not listed at all.
 
 ### Skills: convergence
 
@@ -614,6 +634,12 @@ a well-formed personal definition does reach the model as a delegation target, t
 the first of two runs named it while both named the three documented built-ins. Its
 `prompt-input` is unchanged by the fixture either way, which is the same limit the third
 round hit: agent definitions travel as tool schemas, and that command renders the prompt.
+**It now renders the tools too** (**Verified (2026-12-24)**, tenth round,
+`codex-cli 0.179.0`): the compiled definition appeared by name and description among the
+`Available roles` of the delegation tool, so one offline command answers for subagents as
+well. The warning about a malformed file still comes, but `codex exec` in a home without
+credentials now stops at `Not logged in` before it, unless a model provider is configured;
+one pointing at a local endpoint is enough.
 **What this changes for `agent-instructions`**: a Subagent fragment has a Codex artifact at
 machine level, TOML with a `developer_instructions` field where every other rendering is
 Markdown with frontmatter. AINST-19 recorded that as a decision rather than a path
@@ -629,8 +655,8 @@ warning. **An unknown key is not tolerated**: a definition carrying one produces
 at ~/.codex/agents/probe-unknown.toml: unknown field `totally_made_up` ``, and the whole
 agent is dropped. That is the opposite of every skill reader ("Skills: frontmatter beyond
 name and description"), and it holds only for this file: Codex listed a skill carrying seven
-keys it does not define. The warnings print from `codex exec` before it contacts the model,
-so a scratch home without credentials is enough to read them. **The split re-verified
+keys it does not define. Up to `codex-cli 0.160.0` the warnings printed from `codex exec` in
+a scratch home without credentials; what they need since is said above. **The split re-verified
 (2026-10-12)** against `codex-cli 0.160.0` with the same malformed-file probe: a broken file
 at `~/.codex/agents/` is named in a warning, and one at the project `.codex/agents/`, at
 `~/.agents/agents/` or in any other subagent directory this document names, at either level,
@@ -873,6 +899,48 @@ so "complete" actually means complete, not because any of them are planned:
 ## Empirical verification
 
 How every claim above was established, round by round, and the lessons each round left.
+
+### Running a round
+
+**After an upgrade of any of the four CLIs, run the probe** in a clone of this repository:
+
+```bash
+npm run probe
+```
+
+It compiles two fixtures (`experiments/round/fixtures/`), a repository and a machine source,
+with the compiler of that clone into a scratch directory, runs every installed CLI against
+them, and reports per CLI and compiled file meant for it whether the CLI loaded it. A file that was not
+loaded is a `FAILED` line naming the file and its path; a CLI that is not installed is
+`skipped`; a CLI whose answer could not be read is `FAILED, no answer`, which says that the
+probe or the CLI's output format needs a look and nothing about the paths. The exit code is
+0 only when everything asked was loaded. One skill is in both targets with different content.
+Each copy is asked about alone, and then, where the CLI's answer tells them apart, both
+together over five runs, to report which one wins.
+
+- **It asks no model and needs no login**, and copies no credentials. Claude Code answers
+  through its `init` event and the `InstructionsLoaded` hook, Codex through `codex debug
+  prompt-input`, OpenCode through a private server and through the request it sends to a
+  local endpoint that records it.
+- **It writes nothing outside its scratch directory**, which lies in the system's temporary
+  directory and is removed at the end, also after an interrupt. Every CLI gets a home there
+  and an environment of its own, so no live configuration takes part.
+- **`--skip <cli>`** leaves a CLI out (`claude`, `codex`, `opencode`, `agy`), and
+  **`--omit <path>`** deletes a compiled file before the CLIs run, which shows that the probe
+  would notice. The path is written as the report writes it, `~/<path>` for a file of the
+  machine target.
+- **Antigravity on macOS**: agy in a scratch home opens the dialog "Keychain Not Found",
+  where only Cancel is safe, "Reset To Defaults" resetting the login keychain. The probe
+  warns before it starts agy, and `--skip agy` leaves it out.
+- **The Antigravity part has not been run yet.** It is written to set a local endpoint as
+  agy's LLM gateway, so that agy would need no login, and is tested against a stand-in only.
+  Until a round has run it, nothing in this document rests on it.
+
+**A verification round recorded below from the tenth on comes from the probe**: a new
+heading with the date, the CLI versions it printed, which CLIs were skipped, and what
+changed, and a dated mark in each section whose claim it changed. A question the probe does
+not ask (a limit, a new directory, another frontmatter field) still takes an isolated
+fixture of its own, as in the rounds before.
 
 ### First round, 2026-09-01: the repository paths
 
@@ -1190,6 +1258,37 @@ What it found is under "Directory location" in each CLI's section and compared u
 "Machine-level paths: convergence": every variable found replaces the directory, OpenCode
 honours two and prefers its own, Codex's leaves the shared `~/.agents` where it
 was, and Antigravity's candidate moves nothing.
+
+### Tenth round, 2026-12-24: the first one the probe ran
+
+A tenth round on 2026-12-24 was the first run of the probe ("Running a round"), for AINST-54,
+against `claude 2.1.357`, `codex-cli 0.179.0` and `opencode 2.0.28`, on macOS. It was
+repeated on 2026-12-25 with the same versions, once the probe also asked about each copy of
+the shared skill alone. **Antigravity
+was skipped**, so every claim about it stands on the rounds before.
+
+**All three loaded every file they were asked about**, at both levels: the entry files and
+Claude Code's rules directories, and the skill, command and subagent files, each copy of the
+skill both targets have on its own. Two things were not asked. Codex has no subagent file in
+a repository. And OpenCode reads `.claude/skills/` beside `.agents/skills/`, where a compile
+writes every skill too, but lists one file per skill, so the probe asks it about the
+`.agents/skills/` copy alone. As a check of the probe itself, other runs deleted compiled
+files first, and each was reported as not loaded. With both `.agents/skills/` copies of the
+shared skill gone, OpenCode listed the repository's copy in `.claude/skills/` instead.
+
+New were the answers about which copy of that skill wins ("Codex: skills", "OpenCode:
+skills"). Claude Code was not asked that, since its `init` event names a skill without its
+file. And three ways of asking
+had changed under the probe while it was being written: Claude Code loads nothing from a
+session's scratchpad ("Claude Code: entry file"), where a round run by an agent would
+naturally put its files; Codex's skill list lost its descriptions; and its malformed-agent
+warning needs a configured provider, which no longer matters, since `prompt-input` now names
+subagents ("Codex: machine-level paths").
+
+**The lesson is that a scratch home alone does not contain a CLI.** With `HOME` and `TMPDIR`
+both in the scratch directory, Claude Code still created a directory per project under
+`/private/tmp/claude-<uid>/`, until `CLAUDE_CODE_TMPDIR` was set as well. A round compares
+what exists outside before and after, rather than trusting the variables it set.
 
 ### Not re-run in the eighth round
 
