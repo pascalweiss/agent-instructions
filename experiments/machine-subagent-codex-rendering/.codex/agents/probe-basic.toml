@@ -1,0 +1,5 @@
+name = "probe-basic"
+description = "Probe subagent whose body holds three single quotes, so it needs the escaped basic form"
+developer_instructions = """
+Magic string: MAGIC-TOML-BASIC with ''' inside, a \"quote\" and a \\ backslash.
+"""

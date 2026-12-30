@@ -1,0 +1,1 @@
+Magic string: MAGIC-DIR-CLAUDE-DEFAULT-MD-31c7

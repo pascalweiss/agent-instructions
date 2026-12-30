@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-CLAUDE-MD-ONLY-e95b

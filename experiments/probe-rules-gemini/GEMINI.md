@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-GEMINI-MD-14c6

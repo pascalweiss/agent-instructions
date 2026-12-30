@@ -1,0 +1,1 @@
+Magic string: MAGIC-MACHINE-RULES-CLAUDE-MD-6f2b

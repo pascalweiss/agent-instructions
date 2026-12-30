@@ -1,0 +1,3 @@
+An authoring area that exists and holds no fragments. Git does not track an empty
+directory, so this file both keeps the fixture in the repository and doubles as proof
+that a non-.md file is skipped rather than parsed.

@@ -1,0 +1,1 @@
+Magic string: MAGIC-CLAUDE-COMMANDS-6o7p

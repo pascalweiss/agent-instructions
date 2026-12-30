@@ -1,0 +1,8 @@
+name = "probe-literal"
+description = "Probe subagent whose body is a literal multi-line string, with one extra key after it"
+developer_instructions = '''
+Magic string: MAGIC-TOML-LITERAL
+
+A "quote" and a \backslash stay as written.
+'''
+model_reasoning_effort = "high"

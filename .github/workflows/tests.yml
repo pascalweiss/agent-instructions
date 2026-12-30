@@ -1,0 +1,35 @@
+name: tests
+
+# `pull_request` and never `pull_request_target`: a pull request from a fork then runs with a
+# read-only token and without any secret. Nothing here needs one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      # Every combination reports, since a failure on only one of them is the interesting kind.
+      fail-fast: false
+      matrix:
+        # What README.md claims: macOS and Linux, and Node from the floor in package.json
+        # ("engines") upwards. The floor is exact, because "22" would test the newest 22.
+        os: [ubuntu-latest, macos-latest]
+        node: ["22.18.0", "24", "26"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      # Without scripts, because the install would build and the check builds again.
+      - run: npm ci --ignore-scripts
+      - run: npm run check

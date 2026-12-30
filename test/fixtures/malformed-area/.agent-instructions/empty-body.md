@@ -1,0 +1,5 @@
+---
+kind: rule
+core: true
+---
+

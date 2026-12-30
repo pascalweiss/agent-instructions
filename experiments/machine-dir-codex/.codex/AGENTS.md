@@ -1,0 +1,1 @@
+Magic string: MAGIC-DIR-CODEX-DEFAULT-MD-6e40

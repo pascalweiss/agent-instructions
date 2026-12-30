@@ -1,0 +1,8 @@
+# Dependencies and build output are never committed.
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Scratch directory a test run writes its ephemeral output to. Test fixtures under
+# test/fixtures/ are committed input and stay tracked; only this is ignored.
+.tmp/

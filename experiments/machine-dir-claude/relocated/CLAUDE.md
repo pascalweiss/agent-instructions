@@ -1,0 +1,1 @@
+Magic string: MAGIC-DIR-CLAUDE-RELOCATED-MD-c5e8

@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-DOT-CLAUDE-AGENTS-MD-6a1f

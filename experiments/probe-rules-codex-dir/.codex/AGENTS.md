@@ -1,0 +1,1 @@
+Magic string: MAGIC-RULES-DOT-CODEX-AGENTS-MD-5c72

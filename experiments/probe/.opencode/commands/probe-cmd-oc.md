@@ -1,0 +1,1 @@
+Magic string: MAGIC-OPENCODE-COMMANDS-4m5n

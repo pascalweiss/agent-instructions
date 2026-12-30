@@ -1,0 +1,1 @@
+Magic string: MAGIC-MACHINE-RULES-CODEX-5e21

@@ -1,0 +1,2 @@
+Not a fragment. Anything that is not a .md file is skipped by the loader without
+comment, the same way .agent-instructions/manifest.json is.
